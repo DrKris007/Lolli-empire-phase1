@@ -1,0 +1,45 @@
+:root {
+  --ink: #261a2d;
+  --ink-soft: #3a2a43;
+  --rosewood: #7b3f52;
+  --gold: #b08d57;
+  --pearl: #f5f2f4;
+  --mink: #8a8190;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bs-body-font-family: var(--font-body);
+  --bs-body-bg: var(--pearl);
+  --bs-body-color: #2b2230;
+  --bs-link-color: var(--rosewood);
+  --bs-link-hover-color: var(--ink);
+}
+
+body { font-family: var(--font-body); background: var(--pearl); }
+h1, h2, h3, h4, .brand-mark { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.01em; }
+
+.btn-lux { background: var(--ink); color: #fff; border: 1px solid var(--ink); border-radius: 2px; padding: 0.6rem 1.4rem; }
+.btn-lux:hover, .btn-lux:focus-visible { background: var(--rosewood); border-color: var(--rosewood); color: #fff; }
+.btn-lux-outline { background: transparent; color: var(--ink); border: 1px solid var(--ink); border-radius: 2px; padding: 0.6rem 1.4rem; }
+.btn-lux-outline:hover { background: var(--ink); color: #fff; }
+.form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 0.2rem rgba(176, 141, 87, 0.25); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Login */
+.auth-wrap { min-height: 100vh; }
+.auth-brand { background: var(--ink); color: var(--pearl); padding: 3rem; display: flex; flex-direction: column; justify-content: center; }
+.auth-brand .brand-mark { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 1.05; }
+.auth-brand p { color: var(--mink); max-width: 28ch; }
+.auth-form { padding: 3rem 1.5rem; display: flex; align-items: center; justify-content: center; }
+.auth-form form { width: 100%; max-width: 360px; }
+
+/* Dashboard */
+.staff-shell { min-height: 100vh; }
+.staff-nav { background: var(--ink); }
+.staff-nav .navbar-brand { font-family: var(--font-display); font-size: 1.4rem; color: var(--pearl); }
+.staff-nav .nav-link, .staff-nav .btn-link { color: #d9d2dc; }
+.staff-nav .nav-link:hover, .staff-nav .btn-link:hover { color: var(--gold); }
+.stat-tile { background: #fff; border-left: 3px solid var(--gold); padding: 1.1rem 1.25rem; height: 100%; }
+.stat-tile .stat-value { font-family: var(--font-display); font-size: 2.2rem; line-height: 1; color: var(--ink); }
+.stat-tile .stat-label { color: var(--mink); font-size: 0.9rem; }
+.stat-tile.is-alert { border-left-color: var(--rosewood); }
+.panel { background: #fff; padding: 1.25rem; }

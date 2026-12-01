@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="staff-shell">
+  <nav class="navbar navbar-expand staff-nav px-3">
+    <a class="navbar-brand" href="{% url 'dashboard:home' %}">{{ BUSINESS_NAME }}</a>
+    <ul class="navbar-nav ms-auto align-items-center gap-2">
+      {% if user.is_staff %}
+        <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Data admin</a></li>
+      {% endif %}
+      <li class="nav-item d-none d-sm-block text-secondary small">{{ user.get_role_display }}</li>
+      <li class="nav-item">
+        <form method="post" action="{% url 'accounts:logout' %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link nav-link p-0">Sign out</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+  <main class="container-xl py-4">
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}
