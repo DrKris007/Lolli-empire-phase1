@@ -1,0 +1,71 @@
+{% extends "storefront/base_storefront.html" %}
+{% block title %}Your cart · {{ BUSINESS_NAME }}{% endblock %}
+{% block store_content %}
+<div class="container py-5">
+  <h1 class="h2 mb-4">Your cart</h1>
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="alert alert-{{ msg.tags|default:'info' }} alert-dismissible fade show">
+        {{ msg }}<button class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  {% if not cart.is_empty %}
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="panel">
+          {% for item in cart %}
+            <div class="cart-row d-flex gap-3 align-items-start py-3 {% if not forloop.last %}border-bottom{% endif %}">
+              <div class="cart-row__info flex-grow-1">
+                <div class="fw-500"><a href="{% url 'catalog:product_detail' item.slug %}" class="text-decoration-none text-dark">{{ item.name }}</a></div>
+                <div class="text-secondary small">{{ item.variant_label }} &middot; SKU: {{ item.sku }}</div>
+                <div class="cart-row__price mt-1">{{ CURRENCY_SYMBOL }}{{ item.price|floatformat:"0g" }}</div>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-2">
+                <form method="post" action="{% url 'cart:update' item.variant_id %}" class="d-flex align-items-center gap-2">
+                  {% csrf_token %}
+                  <label class="visually-hidden" for="qty-{{ item.variant_id }}">Quantity</label>
+                  <input type="number" id="qty-{{ item.variant_id }}" name="quantity" value="{{ item.qty }}" min="0" max="{{ item.variant.stock_quantity }}" class="form-control form-control-sm qty-input">
+                  <button type="submit" class="btn btn-sm btn-lux-outline">Update</button>
+                </form>
+                <div class="cart-row__line-total">{{ CURRENCY_SYMBOL }}{{ item.line_total|floatformat:"0g" }}</div>
+                <form method="post" action="{% url 'cart:remove' item.variant_id %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-link text-danger small p-0">Remove</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel">
+          <h2 class="h5 mb-3">Summary</h2>
+          <div class="d-flex justify-content-between mb-2">
+            <span class="text-secondary">Subtotal</span>
+            <span>{{ CURRENCY_SYMBOL }}{{ cart.subtotal|floatformat:"0g" }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span class="text-secondary">Delivery</span>
+            <span class="text-secondary">Calculated at checkout</span>
+          </div>
+          <div class="d-flex justify-content-between fw-500 mb-4 pt-3 border-top">
+            <span>Total</span>
+            <span class="cart-total">{{ CURRENCY_SYMBOL }}{{ cart.subtotal|floatformat:"0g" }}</span>
+          </div>
+          <a href="{% url 'orders:checkout' %}" class="btn btn-lux w-100">Proceed to checkout</a>
+          <a href="{% url 'catalog:product_list' %}" class="btn btn-lux-outline w-100 mt-2">Continue shopping</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="empty-state panel">
+      <i class="fa-solid fa-bag-shopping fa-3x mb-3"></i>
+      <p class="mb-3">Your cart is empty.</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-lux">Browse the shop</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

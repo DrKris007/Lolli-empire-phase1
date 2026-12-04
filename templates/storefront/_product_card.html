@@ -1,0 +1,20 @@
+<div class="col-6 col-md-4 col-lg-3">
+  <a href="{% url 'catalog:product_detail' product.slug %}" class="product-card text-decoration-none">
+    <div class="product-card__img-wrap">
+      {% with img=product.primary_images.0 %}
+        {% if img %}
+          <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="product-card__img" loading="lazy">
+        {% else %}
+          <div class="product-card__placeholder"><i class="fa-solid fa-bag-shopping"></i></div>
+        {% endif %}
+      {% endwith %}
+      {% if not product.variants.all %}{% elif product.variants.all.0.is_low_stock %}
+        <span class="product-card__badge">Low stock</span>
+      {% endif %}
+    </div>
+    <div class="product-card__body">
+      <div class="product-card__name">{{ product.name }}</div>
+      <div class="product-card__price">{{ CURRENCY_SYMBOL }}{{ product.base_price|floatformat:"0g" }}</div>
+    </div>
+  </a>
+</div>

@@ -1,0 +1,39 @@
+{% extends "storefront/base_storefront.html" %}
+{% block title %}Order confirmed · {{ BUSINESS_NAME }}{% endblock %}
+{% block store_content %}
+<div class="container py-5 text-center" style="max-width:580px">
+  <div class="confirm-icon mb-4"><i class="fa-solid fa-circle-check fa-4x" style="color:#2a7a4b"></i></div>
+  <h1 class="brand-mark h2 mb-2">Order placed!</h1>
+  <p class="text-secondary mb-1">Thank you, <strong>{{ order.delivery_name }}</strong>.</p>
+  <p class="text-secondary mb-4">Your order number is <strong>{{ order.order_number }}</strong>. We'll be in touch to confirm and arrange delivery.</p>
+
+  <div class="panel text-start mb-4">
+    <h2 class="h6 text-uppercase mb-3" style="letter-spacing:.05em;color:var(--mink)">Order details</h2>
+    {% for item in order.items.all %}
+      <div class="d-flex justify-content-between mb-2">
+        <div>{{ item.product_name }} <span class="text-secondary small">× {{ item.quantity }}</span></div>
+        <div>{{ CURRENCY_SYMBOL }}{{ item.line_total|floatformat:"0g" }}</div>
+      </div>
+    {% endfor %}
+    <div class="d-flex justify-content-between fw-500 mt-3 pt-3 border-top">
+      <span>Total</span><span>{{ CURRENCY_SYMBOL }}{{ order.total|floatformat:"0g" }}</span>
+    </div>
+    <div class="mt-3 pt-3 border-top small text-secondary">
+      <div><strong>Deliver to:</strong> {{ order.delivery_name }}, {{ order.delivery_address }}, {{ order.delivery_city }}, {{ order.delivery_state }}</div>
+      <div class="mt-1"><strong>Phone:</strong> {{ order.delivery_phone }}</div>
+    </div>
+  </div>
+
+  {% if WHATSAPP_NUMBER %}
+    <a href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Hi%2C%20my%20order%20number%20is%20{{ order.order_number }}"
+       class="btn btn-wa mb-3" target="_blank" rel="noopener">
+      <i class="fa-brands fa-whatsapp me-2"></i>Chat with us about this order
+    </a>
+    <br>
+  {% endif %}
+  <a href="{% url 'catalog:product_list' %}" class="btn btn-lux-outline">Continue shopping</a>
+  {% if user.is_authenticated %}
+    <a href="{% url 'orders:my_orders' %}" class="btn btn-lux ms-2">My orders</a>
+  {% endif %}
+</div>
+{% endblock %}

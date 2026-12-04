@@ -1,0 +1,34 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Categories · {{ BUSINESS_NAME }}{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+  <h1 class="h2 mb-0">Categories</h1>
+  <a href="{% url 'catalog:staff_category_add' %}" class="btn btn-lux">
+    <i class="fa-solid fa-plus me-1"></i>Add category
+  </a>
+</div>
+<div class="panel">
+  {% if categories %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Name</th><th>Parent</th><th class="text-center">Status</th><th></th></tr></thead>
+        <tbody>
+          {% for cat in categories %}
+            <tr>
+              <td>{{ cat.name }}</td>
+              <td>{{ cat.parent.name|default:"—" }}</td>
+              <td class="text-center">{% if cat.is_active %}<span class="badge-active">Active</span>{% else %}<span class="badge-inactive">Inactive</span>{% endif %}</td>
+              <td class="text-end"><a href="{% url 'catalog:staff_category_edit' cat.pk %}" class="btn btn-sm btn-lux-outline">Edit</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <p class="mb-3">No categories yet.</p>
+      <a href="{% url 'catalog:staff_category_add' %}" class="btn btn-lux">Add first category</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

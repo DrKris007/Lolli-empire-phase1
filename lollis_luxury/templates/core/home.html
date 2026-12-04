@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="auth-wrap d-flex align-items-center justify-content-center text-center p-4">
+  <div>
+    <h1 class="brand-mark display-4">{{ BUSINESS_NAME }}</h1>
+    <p class="text-secondary mt-3">The online store is being built. Staff can sign in below.</p>
+    <div class="d-flex gap-2 justify-content-center flex-wrap mt-4">
+      <a href="{% url 'accounts:login' %}" class="btn btn-lux">Staff sign in</a>
+      {% if WHATSAPP_NUMBER %}
+        <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" class="btn btn-lux-outline" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp me-1"></i> Chat on WhatsApp
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}

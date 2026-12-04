@@ -1,0 +1,43 @@
+{% extends "storefront/base_storefront.html" %}
+{% block title %}{{ order.order_number }} · {{ BUSINESS_NAME }}{% endblock %}
+{% block store_content %}
+<div class="container py-5" style="max-width:680px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'orders:my_orders' %}" class="btn btn-lux-outline btn-sm"><i class="fa-solid fa-arrow-left me-1"></i>My orders</a>
+    <h1 class="h3 mb-0">{{ order.order_number }}</h1>
+  </div>
+
+  <div class="panel mb-4">
+    <div class="row g-2 mb-3">
+      <div class="col-sm-6"><span class="text-secondary small">Date</span><div>{{ order.created_at|date:"d M Y, H:i" }}</div></div>
+      <div class="col-sm-3"><span class="text-secondary small">Status</span><div>{{ order.get_status_display }}</div></div>
+      <div class="col-sm-3"><span class="text-secondary small">Payment</span><div>{{ order.get_payment_status_display }}</div></div>
+    </div>
+    <div class="border-top pt-3">
+      <div class="text-secondary small mb-1">Delivering to</div>
+      <div>{{ order.delivery_name }} · {{ order.delivery_phone }}</div>
+      <div class="text-secondary">{{ order.delivery_address }}, {{ order.delivery_city }}, {{ order.delivery_state }}</div>
+    </div>
+  </div>
+
+  <div class="panel mb-4">
+    <h2 class="h6 mb-3 text-uppercase" style="letter-spacing:.05em;color:var(--mink)">Items</h2>
+    {% for item in order.items.all %}
+      <div class="d-flex justify-content-between mb-2">
+        <div><div class="fw-500">{{ item.product_name }}</div><div class="text-secondary small">× {{ item.quantity }} at {{ CURRENCY_SYMBOL }}{{ item.unit_price|floatformat:"0g" }}</div></div>
+        <div>{{ CURRENCY_SYMBOL }}{{ item.line_total|floatformat:"0g" }}</div>
+      </div>
+    {% endfor %}
+    <div class="d-flex justify-content-between fw-500 mt-3 pt-3 border-top">
+      <span>Total</span><span>{{ CURRENCY_SYMBOL }}{{ order.total|floatformat:"0g" }}</span>
+    </div>
+  </div>
+
+  {% if WHATSAPP_NUMBER %}
+    <a href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Hi%2C%20I%27m%20enquiring%20about%20order%20{{ order.order_number }}"
+       class="btn btn-wa" target="_blank" rel="noopener">
+      <i class="fa-brands fa-whatsapp me-2"></i>Enquire about this order
+    </a>
+  {% endif %}
+</div>
+{% endblock %}

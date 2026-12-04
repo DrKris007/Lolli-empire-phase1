@@ -1,0 +1,182 @@
+{% extends "storefront/base_storefront.html" %}
+{% block title %}{{ product.name }} · {{ BUSINESS_NAME }}{% endblock %}
+{% block store_content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'catalog:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'catalog:product_list' %}">Shop</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'catalog:category_detail' product.category.slug %}">{{ product.category.name }}</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+    <!-- Images -->
+    <div class="col-lg-6">
+      <div class="product-gallery">
+        {% with imgs=product.images.all %}
+          {% if imgs %}
+            <div class="gallery-main mb-3">
+              <img id="gallery-main-img"
+                   src="{{ primary_image.image.url }}"
+                   alt="{{ primary_image.alt_text|default:product.name }}"
+                   class="img-fluid rounded-1">
+            </div>
+            {% if imgs|length > 1 %}
+              <div class="gallery-thumbs d-flex gap-2 flex-wrap">
+                {% for img in imgs %}
+                  <img src="{{ img.image.url }}"
+                       alt="{{ img.alt_text|default:product.name }}"
+                       class="gallery-thumb {% if img.is_primary %}active{% endif %}"
+                       onclick="document.getElementById('gallery-main-img').src='{{ img.image.url }}';
+                                document.querySelectorAll('.gallery-thumb').forEach(t=>t.classList.remove('active'));
+                                this.classList.add('active');">
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="product-no-image rounded-1"><i class="fa-solid fa-bag-shopping fa-5x"></i></div>
+          {% endif %}
+        {% endwith %}
+      </div>
+    </div>
+
+    <!-- Info -->
+    <div class="col-lg-6">
+      <p class="text-secondary small mb-1">{{ product.category.name }}</p>
+      <h1 class="product-detail-name">{{ product.name }}</h1>
+      <p class="product-detail-price">{{ CURRENCY_SYMBOL }}{{ product.base_price|floatformat:"0g" }}</p>
+
+      {% if product.description %}
+        <p class="text-secondary">{{ product.description }}</p>
+      {% endif %}
+
+      <!-- Variant selection -->
+      {% if colors %}
+        <div class="mb-3">
+          <div class="form-label fw-500">Colour</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for color in colors %}
+              <button type="button" class="variant-btn color-btn" data-color="{{ color }}">{{ color }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      {% if sizes %}
+        <div class="mb-4">
+          <div class="form-label fw-500">Size</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for size in sizes %}
+              <button type="button" class="variant-btn size-btn" data-size="{{ size }}">{{ size }}</button>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Stock status -->
+      <div id="stock-status" class="stock-status mb-4">
+        {% with v=variants.first %}
+          {% if v %}
+            {% if v.in_stock %}
+              <span class="in-stock"><i class="fa-solid fa-circle-check me-1"></i>In stock</span>
+            {% else %}
+              <span class="out-of-stock"><i class="fa-solid fa-circle-xmark me-1"></i>Out of stock</span>
+            {% endif %}
+          {% endif %}
+        {% endwith %}
+      </div>
+
+      <!-- WhatsApp order -->
+      {% if WHATSAPP_NUMBER %}
+        <a id="wa-order-btn"
+           href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Hi%2C%20I%27d%20like%20to%20order%3A%20{{ product.name|urlencode }}"
+           class="btn btn-wa w-100 mb-3"
+           target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp me-2"></i>Order on WhatsApp
+        </a>
+      {% endif %}
+
+      <!-- Cart -->
+      <form method="post" action="" id="add-to-cart-form">
+        {% csrf_token %}
+        <input type="hidden" name="quantity" value="1" id="cart-qty">
+        <button type="submit" class="btn btn-lux w-100" id="add-to-cart-btn">
+          <i class="fa-solid fa-bag-shopping me-2"></i>Add to cart
+        </button>
+      </form>
+
+      <!-- Cart form action by selected variant -->
+      <script>
+      (function(){
+        var addForm = document.getElementById('add-to-cart-form');
+        var variants = JSON.parse(document.getElementById('variant-data').textContent);
+        function setCartAction(){
+          var selColor = document.querySelector('.color-btn.active')?.dataset.color || '';
+          var selSize  = document.querySelector('.size-btn.active')?.dataset.size  || '';
+          var match = variants.find(v =>
+            (!selColor || v.color === selColor) && (!selSize || v.size === selSize)
+          ) || variants[0];
+          if(match && addForm){
+            addForm.action = '/cart/add/' + match.id + '/';
+          }
+        }
+        document.querySelectorAll('.variant-btn').forEach(b=>b.addEventListener('click', setCartAction));
+        setCartAction();
+      })();
+      </script>
+      <!-- Variant data for JS -->
+      <script id="variant-data" type="application/json">
+        [{% for v in variants %}{"id":{{ v.pk }},"color":"{{ v.color }}","size":"{{ v.size }}","price":{{ v.price }},"in_stock":{{ v.in_stock|yesno:"true,false" }}}{% if not forloop.last %},{% endif %}{% endfor %}]
+      </script>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const variants = JSON.parse(document.getElementById("variant-data").textContent);
+  const waBtn = document.getElementById("wa-order-btn");
+  const stockEl = document.getElementById("stock-status");
+  let selectedColor = "", selectedSize = "";
+
+  function updateDisplay() {
+    const match = variants.find(v =>
+      (!selectedColor || v.color === selectedColor) &&
+      (!selectedSize || v.size === selectedSize)
+    );
+    if (!match) return;
+    if (stockEl) {
+      stockEl.innerHTML = match.in_stock
+        ? '<span class="in-stock"><i class="fa-solid fa-circle-check me-1"></i>In stock</span>'
+        : '<span class="out-of-stock"><i class="fa-solid fa-circle-xmark me-1"></i>Out of stock</span>';
+    }
+    if (waBtn) {
+      const name = encodeURIComponent(
+        "{{ product.name }}" + (selectedColor ? " / " + selectedColor : "") + (selectedSize ? " / Size " + selectedSize : "")
+      );
+      waBtn.href = "https://wa.me/{{ WHATSAPP_NUMBER }}?text=Hi%2C%20I%27d%20like%20to%20order%3A%20" + name;
+    }
+  }
+
+  document.querySelectorAll(".color-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".color-btn").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      selectedColor = this.dataset.color;
+      updateDisplay();
+    });
+  });
+
+  document.querySelectorAll(".size-btn").forEach(btn => {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".size-btn").forEach(b => b.classList.remove("active"));
+      this.classList.add("active");
+      selectedSize = this.dataset.size;
+      updateDisplay();
+    });
+  });
+})();
+</script>
+{% endblock %}

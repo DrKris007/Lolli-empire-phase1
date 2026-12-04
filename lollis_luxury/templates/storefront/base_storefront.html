@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+{% block body %}
+<header class="store-header">
+  <nav class="navbar navbar-expand-lg store-nav px-3 px-lg-5">
+    <a class="navbar-brand store-brand" href="{% url 'catalog:home' %}">{{ BUSINESS_NAME }}</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#storeNav">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="storeNav">
+      <ul class="navbar-nav me-auto gap-lg-1 mt-2 mt-lg-0">
+        <li class="nav-item"><a class="nav-link" href="{% url 'catalog:product_list' %}">Shop all</a></li>
+        {% for cat in categories|default:nav_categories %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'catalog:category_detail' cat.slug %}">{{ cat.name }}</a></li>
+        {% endfor %}
+      </ul>
+      <div class="d-flex align-items-center gap-3 mt-2 mt-lg-0">
+        {% if WHATSAPP_NUMBER %}
+          <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" class="wa-link" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i>
+          </a>
+        {% endif %}
+        {% if user.is_authenticated %}
+        {% if not user.is_staff_member %}
+          <a href="{% url 'orders:my_orders' %}" class="nav-link small">My orders</a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'accounts:register' %}" class="nav-link small">Register</a>
+        <a href="{% url 'accounts:login' %}" class="nav-link small">Sign in</a>
+      {% endif %}
+      <a href="{% url 'cart:detail' %}" class="cart-icon" aria-label="Cart">
+        <i class="fa-solid fa-bag-shopping"></i>
+        {% if cart %}
+          <span class="cart-badge">{{ cart|length }}</span>
+        {% endif %}
+      </a>
+      {% if user.is_authenticated and user.is_staff_member %}
+          <a href="{% url 'dashboard:home' %}" class="btn btn-lux-sm">Dashboard</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+</header>
+<main>{% block store_content %}{% endblock %}</main>
+<footer class="store-footer py-5 mt-5">
+  <div class="container text-center">
+    <div class="brand-mark mb-2">{{ BUSINESS_NAME }}</div>
+    <p class="text-secondary small mb-3">Bags · Slippers · Style</p>
+    {% if WHATSAPP_NUMBER %}
+      <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" class="btn btn-lux-outline btn-sm" target="_blank" rel="noopener">
+        <i class="fa-brands fa-whatsapp me-1"></i> Chat with us
+      </a>
+    {% endif %}
+  </div>
+</footer>
+{% endblock %}

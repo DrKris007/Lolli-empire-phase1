@@ -1,0 +1,43 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block title %}Dashboard · {{ BUSINESS_NAME }}{% endblock %}
+{% block content %}
+<h1 class="h2 mb-4">Welcome, {{ user.first_name|default:user.username }}</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile"><div class="stat-value">{{ product_count }}</div><div class="stat-label">Active products</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile {% if low_stock_count %}is-alert{% endif %}"><div class="stat-value">{{ low_stock_count }}</div><div class="stat-label">Low on stock</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile"><div class="stat-value">{{ open_order_count }}</div><div class="stat-label">Open orders</div></div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="stat-tile"><div class="stat-value">{{ customer_count }}</div><div class="stat-label">Customers</div></div>
+  </div>
+</div>
+
+<section class="panel">
+  <h2 class="h4 mb-3">Running low</h2>
+  {% if low_stock_variants %}
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead><tr><th>Product</th><th>Variant</th><th>SKU</th><th class="text-end">In stock</th></tr></thead>
+        <tbody>
+        {% for v in low_stock_variants %}
+          <tr>
+            <td>{{ v.product.name }}</td>
+            <td>{{ v.display_name }}</td>
+            <td>{{ v.sku }}</td>
+            <td class="text-end">{{ v.stock_quantity }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-secondary mb-0">Nothing is running low.</p>
+  {% endif %}
+</section>
+{% endblock %}

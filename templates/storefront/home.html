@@ -1,0 +1,47 @@
+{% extends "storefront/base_storefront.html" %}
+{% block title %}{{ BUSINESS_NAME }} — Luxury Bags & Slippers{% endblock %}
+{% block store_content %}
+<section class="hero-section">
+  <div class="hero-inner container d-flex flex-column align-items-start justify-content-center">
+    <h1 class="hero-headline">Carry confidence.<br>Wear luxury.</h1>
+    <p class="hero-sub">Carefully curated bags and slippers for the modern woman.</p>
+    <div class="d-flex flex-wrap gap-3 mt-4">
+      <a href="{% url 'catalog:product_list' %}" class="btn btn-lux">Shop the collection</a>
+      {% if WHATSAPP_NUMBER %}
+        <a href="https://wa.me/{{ WHATSAPP_NUMBER }}" class="btn btn-lux-outline" target="_blank" rel="noopener">
+          <i class="fa-brands fa-whatsapp me-1"></i> Order on WhatsApp
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% if categories %}
+<section class="container py-5">
+  <h2 class="section-heading mb-4">Shop by category</h2>
+  <div class="row g-3">
+    {% for cat in categories %}
+      <div class="col-6 col-md-3">
+        <a href="{% url 'catalog:category_detail' cat.slug %}" class="category-tile text-decoration-none">
+          <div class="cat-name">{{ cat.name }}</div>
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if featured_products %}
+<section class="container py-5">
+  <h2 class="section-heading mb-4">Featured pieces</h2>
+  <div class="row g-4">
+    {% for product in featured_products %}
+      {% include "storefront/_product_card.html" %}
+    {% endfor %}
+  </div>
+  <div class="text-center mt-5">
+    <a href="{% url 'catalog:product_list' %}" class="btn btn-lux-outline">View all products</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}
